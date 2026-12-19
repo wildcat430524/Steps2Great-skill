@@ -70,7 +70,10 @@ const MAP = [
  * 用于把上游「仓库口径」的小细节改成「skill 口径」，避免正文里留下指向不存在的路径。
  */
 const TRANSFORM = [
-  ['tests/state-regression.mjs', [[/join\(ROOT, '_tools', 'validate-state\.mjs'\)/g, "join(ROOT, 'scripts', 'validate-state.mjs')"]]],
+  ['tests/state-regression.mjs', [
+    [/join\(ROOT, '_tools', 'validate-state\.mjs'\)/g, "join(ROOT, 'scripts', 'validate-state.mjs')"],
+    [/join\(ROOT, '模板', '学习档案模板\.md'\)/g, "join(ROOT, 'references', '模板', '学习档案模板.md')"],
+  ]],
   ['tests/progress-view.test.mjs', [[/\.\.\/_tools\/render-progress\.mjs/g, '../scripts/render-progress.mjs']]],
   ['协议/06_小目标进度.md', [[/_tools\/render-progress\.mjs/g, 'scripts/render-progress.mjs']]],
   ['协议/06_小目标进度.en.md', [[/_tools\/render-progress\.mjs/g, 'scripts/render-progress.mjs']]],

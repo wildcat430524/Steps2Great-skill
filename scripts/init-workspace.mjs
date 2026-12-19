@@ -17,9 +17,10 @@
  * 铁律：默认**绝不覆盖**已存在的文件；--force 才重写「脚手架文件」（档案与规则永不重写）。
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';import { dirname, join, resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { syncProject } from './project-workspace.mjs';
+import { inspectWorkspace, syncProject } from './project-workspace.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILL = resolve(join(HERE, '..'));
@@ -34,14 +35,23 @@ const FORCE = args.includes('--force');
 const DRY = args.includes('--dry');
 
 // Explicit standalone mode carries the full framework with the folder.
-const anchorPath = join(ROOT, '.steps2great.json');
-const existingAnchor = existsSync(anchorPath) ? JSON.parse(readFileSync(anchorPath, 'utf8')) : {};
-if (args.includes('--standalone') || existingAnchor.workspaceMode === 'standalone') {
-  const anchor = existingAnchor;
-  const result = syncProject(SKILL, ROOT, { dry: DRY, anchor });
+let workspace;
+try {
+  workspace = inspectWorkspace(ROOT);
+} catch (error) {
+  console.error(`❌ ${error.message}`);
+  process.exit(2);
+}
+const { anchorPath, anchor } = workspace;
+if (workspace.native && !args.includes('--standalone')) {
+  console.log(`已识别 StepsToGreat 独立项目：${ROOT}。沿用本地 AGENTS.md 和学习档案，未写入文件。`);
+  process.exit(0);
+}
+if (args.includes('--standalone') || anchor?.workspaceMode === 'standalone') {
+  const result = syncProject(SKILL, ROOT, { dry: DRY, anchor: anchor ?? {} });
   if (!DRY) writeFileSync(anchorPath, JSON.stringify({
     ...anchor, version: 1, skill: 'steps2great', skillVersion: skillVersion(),
-    initializedAt: anchor.initializedAt ?? new Date().toISOString(),
+    initializedAt: anchor?.initializedAt ?? new Date().toISOString(),
     workspaceMode: 'standalone', projectFiles: result.projectFiles,
   }, null, 2) + '\n', 'utf8');
   console.log(`工作区：${ROOT}；入口：AGENTS.md（可脱离 skill 目录使用）。`);
@@ -153,18 +163,18 @@ for (const f of FILES) {
 
 // 版本锚：供 SKILL.md 的「自适应更新」比对
 const ANCHOR = '.steps2great.json';
-const anchorAbs = join(ROOT, ANCHOR);
-if (!existsSync(anchorAbs) || FORCE) {
+if (!anchor || FORCE) {
   const payload = {
+    ...anchor,
     version: 1,
     skill: 'steps2great',
     skillVersion: skillVersion(),
-    initializedAt: new Date().toISOString(),
-    note: '你的学习记录在 我的学习/ 与 资料/，本 skill 的更新永不覆盖它们。',
+    initializedAt: anchor?.initializedAt ?? new Date().toISOString(),
+    note: anchor?.note ?? '你的学习记录在 我的学习/ 与 资料/，本 skill 的更新永不覆盖它们。',
   };
   created.push(ANCHOR);
   if (!DRY) {
-    writeFileSync(join(ROOT, ANCHOR), JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    writeFileSync(anchorPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
   }
 } else {
   skipped.push(ANCHOR + '（已存在，未改动）');
@@ -186,7 +196,9 @@ if (missing.length) {
   process.exitCode = 2;
 }
 
-if (!DRY) {
+if (!DRY && !missing.length && created.includes('我的学习/00-学习档案.md')) {
   console.log(`\n下一步：让导师按 ${'references/协议/01_摸底剧本.md'} 走「需求收集 → 摸底 → 路线 → 第一课」。`);
   console.log('（告诉它：工作区已初始化，我的学习/00-学习档案.md 还是空模板。）');
+} else if (!DRY && !missing.length) {
+  console.log('\n已保留 我的学习/00-学习档案.md，告诉导师「继续」即可接着学。');
 }

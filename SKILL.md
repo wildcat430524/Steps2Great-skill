@@ -35,5 +35,5 @@ license: "MIT（代码）/ CC BY 4.0（文档）。见 LICENSE、LICENSE-DOCS。
 
 ## 4. 初始化与按需工具
 
-- **初始化**：有落档需求时执行 `node "$SKILL/scripts/init-workspace.mjs" --root <工作区> --standalone`（轻量目录省去 `--standalone`；无 Node 时按 `assets/project/` 与 `templates/workspace/` 复制并保留已有学生文件）。仅在用户授权后运行 `scripts/update.mjs --root <工作区>`。
+- **初始化**：已有学习目录沿用其档案和规则，原版独立项目以本地 `AGENTS.md` 为准。需要新建学习目录时执行 `node "$SKILL/scripts/init-workspace.mjs" --root <工作区>`。仅在学生明确需要独立项目时加 `--standalone`。无 Node 时按 `templates/workspace/` 复制并保留已有学生文件。仅在用户授权后运行 `scripts/update.mjs --root <工作区>`。
 - **按需脚本**：`scripts/materials.mjs`（资料检索）、`scripts/render-progress.mjs`（`K/T` 变化时生成进度图）、`scripts/validate-state.mjs --root <工作区>`（核对[状态机](references/协议/04_状态机.md)）。

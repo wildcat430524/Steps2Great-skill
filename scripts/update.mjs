@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { syncProject } from './project-workspace.mjs';
+import { inspectWorkspace, syncProject } from './project-workspace.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILL = resolve(join(HERE, '..'));
@@ -37,14 +37,7 @@ const CHECK = has('--check');
 const SELF = has('--self');
 const ROOT = resolve(argOf('--root', process.cwd()));
 
-const readJson = (p) => {
-  try {
-    return JSON.parse(readFileSync(p, 'utf8'));
-  } catch {
-    return null;
-  }
-};
-const skillVersion = () => readJson(join(SKILL, 'package.json'))?.version ?? '0.0.0';
+const skillVersion = JSON.parse(readFileSync(join(SKILL, 'package.json'), 'utf8')).version;
 
 /** 只补齐缺失的脚手架；已有内容可能含学生笔记，永远保留 */
 const SCAFFOLD = [
@@ -58,27 +51,47 @@ const PRESERVED = ['我的学习/00-学习档案.md', '我的学习/我的规则
 const ANCHOR = '.steps2great.json';
 
 console.log(`skill   ：${SKILL}`);
-console.log(`版本    ：${skillVersion()}`);
+console.log(`版本    ：${skillVersion}`);
+if (SELF && !has('--root')) {
+  updateSelf();
+  process.exit(process.exitCode ?? 0);
+}
 console.log(`工作区  ：${ROOT}\n`);
 
-const anchorPath = join(ROOT, ANCHOR);
-const anchor = readJson(anchorPath);
+let workspace;
+try {
+  workspace = inspectWorkspace(ROOT);
+} catch (error) {
+  console.error(`❌ ${error.message}`);
+  process.exit(2);
+}
+const { anchorPath, anchor } = workspace;
+if (workspace.native) {
+  console.log('已识别 StepsToGreat 独立项目，沿用本地 AGENTS.md。请按 docs/UPGRADE.md 升级，本次未写入文件。');
+  process.exit(0);
+}
 if (anchor === null) {
   console.log(`⚠️ 工作区没有 ${ANCHOR} —— 看起来还没初始化。`);
   console.log(`   先跑：node "${join(SKILL, 'scripts/init-workspace.mjs')}" --root "${ROOT}"`);
-  if (!CHECK) process.exitCode = 1;
-} else {
-  const oldV = anchor.skillVersion ?? '(未知)';
-  const newV = skillVersion();
-  console.log(oldV === newV ? `✅ 框架版本一致（${newV}）` : `🔄 框架更新：${oldV} → ${newV}`);
+  process.exit(CHECK ? 0 : 1);
 }
+const oldV = anchor.skillVersion ?? '(未知)';
+console.log(oldV === skillVersion ? `✅ 框架版本一致（${skillVersion}）` : `🔄 框架更新：${oldV} → ${skillVersion}`);
 
 let changed = 0;
-if (anchor?.workspaceMode === 'standalone') {
+const standalone = anchor.workspaceMode === 'standalone';
+if (standalone) {
   const result = syncProject(SKILL, ROOT, { update: true, dry: CHECK, anchor });
+  changed += result.changed.length;
+  for (const rel of result.changed.slice(0, 20)) {
+    console.log(`  ${CHECK ? '将更新' : '更新'} ${rel}`);
+  }
+  if (result.changed.length > 20) {
+    console.log(`  …其余 ${result.changed.length - 20} 个文件略`);
+  }
   if (!CHECK) anchor.projectFiles = result.projectFiles;
 }
-for (const f of anchor?.workspaceMode === 'standalone' ? [] : SCAFFOLD) {
+for (const f of standalone ? [] : SCAFFOLD) {
   const src = join(SKILL, f.from);
   const dst = join(ROOT, f.to);
   if (!existsSync(src)) continue;
@@ -90,10 +103,12 @@ for (const f of anchor?.workspaceMode === 'standalone' ? [] : SCAFFOLD) {
     copyFileSync(src, dst);
   }
 }
-if (changed === 0) console.log('  （脚手架无需更新）');
+if (changed === 0) {
+  console.log(standalone ? '  （独立项目框架已是最新，无需更新）' : '  （脚手架无需更新）');
+}
 
-if (!CHECK && anchor !== null) {
-  anchor.skillVersion = skillVersion();
+if (!CHECK) {
+  anchor.skillVersion = skillVersion;
   anchor.updatedAt = new Date().toISOString();
   writeFileSync(anchorPath, JSON.stringify(anchor, null, 2) + '\n', 'utf8');
   console.log(`  ${ANCHOR} 版本锚已更新`);
@@ -102,7 +117,8 @@ if (!CHECK && anchor !== null) {
 console.log('\n以下学生资产被显式保留（更新永不触碰）：');
 for (const p of PRESERVED) console.log('  🔒 ' + p);
 
-if (SELF) {
+if (SELF) updateSelf();
+function updateSelf() {
   console.log('\n更新 skill 自身：');
   if (existsSync(join(SKILL, '.git'))) {
     if (CHECK) {

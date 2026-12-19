@@ -55,9 +55,13 @@ test('standalone project is portable, complete, and protects existing learner fi
     writeFileSync(join(release, 'assets/project', rel), next);
     manifest.files[rel] = digest(next);
     writeFileSync(join(release, 'assets/project/manifest.json'), JSON.stringify(manifest));
-    run(join(release, 'scripts/update.mjs'), ['--root', root, '--check']);
+    const checkOut = run(join(release, 'scripts/update.mjs'), ['--root', root, '--check']);
+    assert.ok(checkOut.includes(`将更新 ${rel}`), 'standalone --check should list files to update');
+    assert.equal(checkOut.includes('脚手架无需更新'), false, 'standalone --check must not claim no updates when files changed');
     assert.notEqual(readFileSync(join(root, rel), 'utf8'), next);
-    run(join(release, 'scripts/update.mjs'), ['--root', root]);
+    const applyOut = run(join(release, 'scripts/update.mjs'), ['--root', root]);
+    assert.ok(applyOut.includes(`更新 ${rel}`), 'standalone update should list updated files');
+    assert.equal(applyOut.includes('脚手架无需更新'), false, 'standalone update must not claim no updates when files changed');
     assert.equal(readFileSync(join(root, rel), 'utf8'), next);
     for (const [rel, body] of before) assert.equal(readFileSync(join(root, rel), 'utf8'), body);
     const newer = next + '\n<!-- further release -->\n';
@@ -84,6 +88,120 @@ test('standalone project is portable, complete, and protects existing learner fi
     run(init, ['--root', light, '--standalone']);
     for (const rel of privateNotes) assert.equal(readFileSync(join(light, rel), 'utf8'), 'PRIVATE NOTES: ' + rel);
   } finally { rmSync(temp, { recursive: true, force: true }); }
+});
+
+test('native StepsToGreat projects keep their own framework until explicit standalone adoption', () => {
+  const root = mkdtempSync(join(tmpdir(), 's2g-native-'));
+  try {
+    const init = join(skill, 'scripts/init-workspace.mjs');
+    const update = join(skill, 'scripts/update.mjs');
+    const marker = join(root, '.steps2great.json');
+    const args = ['--root', root];
+    const profile = join(root, '我的学习/00-学习档案.md');
+    const agents = join(root, 'AGENTS.md');
+    const protocol = join(root, '协议/00_导师协议.md');
+    const notes = join(root, '我的学习/README.md');
+    mkdirSync(join(root, '我的学习'));
+    mkdirSync(join(root, '协议'));
+    writeFileSync(agents, '# Engineering handbook');
+    writeFileSync(profile, 'Private progress');
+    writeFileSync(protocol, 'Local protocol');
+    assert.throws(() => run(update, args));
+    assert.equal(existsSync(notes), false);
+    assert.equal(existsSync(join(root, '资料')), false);
+    writeFileSync(agents, '# StepsToGreat · 导师协议入口');
+    for (const result of [run(init, [...args, '--force']), run(update, [...args, '--check']), run(update, args)]) {
+      assert.match(result, /独立项目/);
+      assert.doesNotMatch(result, /还没初始化|空模板/);
+    }
+    assert.equal(existsSync(marker), false);
+    assert.equal(existsSync(notes), false);
+    assert.equal(existsSync(join(root, '资料')), false);
+    run(init, [...args, '--standalone']);
+    assert.equal(JSON.parse(readFileSync(marker)).workspaceMode, 'standalone');
+    run(update, args);
+    assert.equal(readFileSync(profile, 'utf8'), 'Private progress');
+    assert.equal(readFileSync(protocol, 'utf8'), 'Local protocol');
+    assert.equal(readFileSync(agents, 'utf8'), '# StepsToGreat · 导师协议入口');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('repeated light initialization retains workspace metadata and rejects invalid markers before writing', () => {
+  const root = mkdtempSync(join(tmpdir(), 's2g-marker-'));
+  try {
+    const init = join(skill, 'scripts/init-workspace.mjs');
+    const update = join(skill, 'scripts/update.mjs');
+    const marker = join(root, '.steps2great.json');
+    const args = ['--root', root];
+    for (const value of ['{', 'null', '{"version":1,"skill":"another"}']) {
+      writeFileSync(marker, value);
+      assert.throws(() => run(init, [...args, '--force']));
+      assert.throws(() => run(update, args));
+      assert.equal(readFileSync(marker, 'utf8'), value);
+      assert.equal(existsSync(join(root, '我的学习')), false);
+    }
+    const metadata = { skill: 'steps2great', version: 1, initializedAt: '2026-08-01', custom: { tag: 'keep' } };
+    writeFileSync(marker, '\uFEFF' + JSON.stringify(metadata));
+    run(update, [...args, '--check']);
+    assert.equal(readFileSync(marker, 'utf8'), '\uFEFF' + JSON.stringify(metadata));
+    run(init, [...args, '--force']);
+    const profile = join(root, '我的学习/00-学习档案.md');
+    writeFileSync(profile, 'In progress');
+    assert.doesNotMatch(run(init, args), /已初始化为空模板/);
+    run(update, args);
+    const saved = JSON.parse(readFileSync(marker));
+    assert.equal(saved.initializedAt, metadata.initializedAt);
+    assert.deepEqual(saved.custom, metadata.custom);
+    assert.equal(readFileSync(profile, 'utf8'), 'In progress');
+    writeFileSync(join(root, '.stg-initializing'), '');
+    assert.throws(() => run(init, [...args, '--standalone']));
+    assert.throws(() => run(update, args));
+    assert.deepEqual(JSON.parse(readFileSync(marker)), saved);
+    assert.equal(existsSync(join(root, 'AGENTS.md')), false);
+    assert.doesNotMatch(run(update, ['--self', '--check'], root), /工作区  ：/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('DSH spaces keep their localized home and client entries during init and framework updates', () => {
+  const root = mkdtempSync(join(tmpdir(), 's2g-dsh-'));
+  try {
+    const protocol = '协议/00_导师协议.md';
+    const home = '# My learning space\n';
+    const old = '# Earlier protocol\n';
+    const profile = '# Saved learner profile\n';
+    const anchor = {
+      version: 1, skill: 'steps2great', workspaceMode: 'standalone', scaffold: 'dsh',
+      projectFiles: { 'README.md': digest(home), [protocol]: digest(old) },
+    };
+    const marker = join(root, '.steps2great.json');
+    mkdirSync(join(root, '协议'));
+    mkdirSync(join(root, '我的学习'));
+    writeFileSync(join(root, protocol), old);
+    writeFileSync(join(root, 'README.md'), home);
+    writeFileSync(join(root, '我的学习/00-学习档案.md'), profile);
+    writeFileSync(marker, JSON.stringify(anchor));
+    const update = join(skill, 'scripts/update.mjs');
+    const check = run(update, ['--root', root, '--check']);
+    assert.doesNotMatch(check, /将更新 (?:\.agents\/|README\.md|CLAUDE\.md)/);
+    assert.equal(readFileSync(marker, 'utf8'), JSON.stringify(anchor));
+    run(join(skill, 'scripts/init-workspace.mjs'), ['--root', root, '--force']);
+    assert.equal(readFileSync(join(root, protocol), 'utf8'), old);
+    run(update, ['--root', root]);
+    const saved = JSON.parse(readFileSync(marker));
+    assert.equal(saved.scaffold, 'dsh');
+    assert.equal(saved.projectFiles['README.md'], digest(home));
+    assert.equal(readFileSync(join(root, 'README.md'), 'utf8'), home);
+    assert.equal(readFileSync(join(root, '我的学习/00-学习档案.md'), 'utf8'), profile);
+    for (const file of ['.agents/rules/00-steps-to-great.md', '.cursor/rules/00-steps-to-great.mdc', 'CLAUDE.md', 'GEMINI.md']) {
+      assert.equal(existsSync(join(root, file)), false, file);
+      assert.equal(Object.hasOwn(saved.projectFiles, file), false, file);
+    }
+    for (const file of [protocol, 'AGENTS.md', '.dsh/README.md']) {
+      const expected = readFileSync(join(skill, 'assets/project', file));
+      assert.deepEqual(readFileSync(join(root, file)), expected);
+      assert.equal(saved.projectFiles[file], digest(expected));
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('exported project uses reusable rule templates without learner preferences or progress', () => {

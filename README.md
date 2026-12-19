@@ -1,14 +1,14 @@
 <div align="center">
 
-![Steps2Great-skill — 一行命令，把苏格拉底导师装进你的 AI 客户端](./docs/assets/hero-zh.png)
+![Steps2Great-skill · 在常用的 AI 客户端里请导师出题](./docs/assets/hero-zh.png)
 
 <h1>Steps2Great-skill</h1>
 
-<p><strong>把 StepsToGreat 一对一导师装进你常用的 AI 客户端——支持 Agent Skills，一键开课，原答留档，支持导出可迁移独立项目。</strong></p>
+<p><strong>在支持 Agent Skills 的 AI 客户端里学。直接在对话里作答，原答、修订和反馈留在学习文件夹里。</strong></p>
 
 <p>
   <a href="https://github.com/wildcat430524/Steps2Great-skill/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/Steps2Great-skill/check.yml?branch=main&style=flat-square&label=CI%20check" alt="内容质检"></a>
-  <img src="https://img.shields.io/badge/version-v1.3.0-148A80?style=flat-square" alt="版本 v1.3.0">
+  <img src="https://img.shields.io/badge/version-v1.3.2-148A80?style=flat-square" alt="版本 v1.3.2">
   <img src="https://img.shields.io/badge/Agent%20Skill-npx%20skills%20add-F59E0B?style=flat-square" alt="npx skills add">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-4B5563?style=flat-square" alt="代码 MIT"></a>
   <a href="./LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs-CC%20BY%204.0-6B7280?style=flat-square" alt="文档 CC BY 4.0"></a>
@@ -19,7 +19,7 @@
   <a href="#马上开始第一课">开始学习</a> ·
   <a href="#一轮学习如何运转">教学闭环</a> ·
   <a href="#轻量目录-vs-独立项目">双模式对比</a> ·
-  <a href="#stepstogreat-开源生态">生态全家桶</a> ·
+  <a href="#stepstogreat-开源生态">四种入口怎么选</a> ·
   <a href="./docs/readme-details.md">完整说明</a>
 </p>
 
@@ -80,7 +80,7 @@ npx skills add wildcat430524/Steps2Great-skill
 
 ## 轻量目录 vs 独立项目
 
-不想在学习目录里放一堆规则和跳板文件？默认轻量模式把协议留在 Skill 里。哪天想把学习目录连同完整协议一起搬去别的客户端、离线环境或 **STG Desk**，一键导出独立项目即可：
+轻量目录保存学习文件和 `.steps2great.json` 标记，导师规则由已安装的 Skill 提供。独立项目还带有 `AGENTS.md`、教学协议和校验工具，换到能读写本地文件的其他 AI 客户端也可以继续。
 
 <p align="center">
   <picture>
@@ -123,7 +123,7 @@ node scripts/update.mjs --root "./我的学习项目" --check
 
 ## StepsToGreat 开源生态
 
-文件夹版、Skill 版、桌面工作台与 DSH 插件共用同一套教学协议与本地学习记录——随时切换入口，数据零迁移：
+**已经装了 Skill？** 直接在轻量目录开课。要换到不支持 Agent Skills 的工具，可以[生成独立项目](#轻量目录-vs-独立项目)。DSH 插件已内置导师 Skill。
 
 <p align="center">
   <picture>
@@ -133,12 +133,16 @@ node scripts/update.mjs --root "./我的学习项目" --check
   </picture>
 </p>
 
-| 你怎么学 | 推荐入口 |
-| :--- | :--- |
-| 在支持 Agent Skills 的客户端里一行装好即用 | **Steps2Great-skill**（本仓库） |
-| 打开一个纯 Markdown 文件夹直接自学 | [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) |
-| 在 Windows 桌面端所见即所得阅读、编辑公式与按题作答 | [STG Desk](https://github.com/wildcat430524/STG-Desk) |
-| 在 DeepSeek Harness 内使用原生学习工作台与导师会话 | [dsh-stg](https://github.com/wildcat430524/dsh-stg) |
+| 入口 | 使用场景 | 第一步 |
+| :--- | :--- | :--- |
+| [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) | 用能读写本地文件的 AI 直接开课 | [下载 ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip)，解压后用 AI 打开整个文件夹 |
+| **[Steps2Great-skill](#一行命令安装)** | 在支持 Agent Skills 的客户端里随时请教导师 | 在学习目录运行 `npx skills add wildcat430524/Steps2Great-skill` |
+| [STG Desk](https://github.com/wildcat430524/STG-Desk) | 在 Windows 上离线读课、做题和复习 | [下载便携版](https://github.com/wildcat430524/STG-Desk/releases/latest)，打开学习文件夹或先试用演示 |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | 留在 DeepSeek Harness 里边读边问 | [下载插件包](https://github.com/wildcat430524/dsh-stg/releases/latest)，在 DSH 安装后进入「学习」 |
+
+**换工具前先保存。** 用另一款工具打开同一学习目录，就能接着看 Markdown 里的课程、作答和已写入的反馈。复制文件夹不会带走未保存的草稿或 DSH 对话。
+
+轻量目录要保留隐藏文件 `.steps2great.json`。在装有 Skill 的客户端里打开包含「我的学习」的文件夹，说「用 steps2great-skill 核对上次的停点，先别改文件」。原版独立项目沿用自己的导师协议。更新插件创建的空间时，Skill 会保留原来的入门说明和客户端入口。
 
 ---
 

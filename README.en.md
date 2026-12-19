@@ -1,14 +1,14 @@
 <div align="center">
 
-![Steps2Great-skill — Add a Socratic mastery tutor to any AI agent in one command](./docs/assets/hero-en.png)
+![Steps2Great-skill · Use a tutor in your AI client](./docs/assets/hero-en.png)
 
 <h1>Steps2Great-skill</h1>
 
-<p><strong>Install a 1-on-1 Socratic mastery tutor into the AI client you already use—keep clean study folders, preserve every answer, or export a standalone portable project.</strong></p>
+<p><strong>Install the tutor in an AI client that supports Agent Skills. Practice in chat and keep your original answers and revisions in local Markdown files.</strong></p>
 
 <p>
   <a href="https://github.com/wildcat430524/Steps2Great-skill/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/Steps2Great-skill/check.yml?branch=main&style=flat-square&label=CI%20check" alt="Content check"></a>
-  <img src="https://img.shields.io/badge/version-v1.3.0-148A80?style=flat-square" alt="Version v1.3.0">
+  <img src="https://img.shields.io/badge/version-v1.3.2-148A80?style=flat-square" alt="Version v1.3.2">
   <img src="https://img.shields.io/badge/Agent%20Skill-npx%20skills%20add-F59E0B?style=flat-square" alt="npx skills add">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-4B5563?style=flat-square" alt="Code MIT"></a>
   <a href="./LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs-CC%20BY%204.0-6B7280?style=flat-square" alt="Docs CC BY 4.0"></a>
@@ -19,7 +19,7 @@
   <a href="#start-your-first-lesson">Quick Start</a> ·
   <a href="#how-a-study-round-works">Tutoring Loop</a> ·
   <a href="#lightweight-vs-standalone-modes">Two Modes</a> ·
-  <a href="#stepstogreat-ecosystem">Ecosystem</a> ·
+  <a href="#stepstogreat-ecosystem">Compare tools</a> ·
   <a href="./docs/readme-details.en.md">Full Guide</a>
 </p>
 
@@ -80,7 +80,7 @@ I want to read list slices. I have 15 minutes today.
 
 ## Lightweight vs Standalone Modes
 
-Keep your study folder clean by leaving the protocol inside the installed Skill—or export a complete, portable `StepsToGreat` project whenever you switch tools or open it in **STG Desk**:
+The lightweight folder keeps your study files and a `.steps2great.json` marker. The installed Skill supplies the tutoring rules. A standalone project also contains `AGENTS.md`, the protocol, and tools for clients that can read local files.
 
 <p align="center">
   <picture>
@@ -123,7 +123,7 @@ Drop lecture notes or textbooks into `资料/` and name the chapter. The tutor l
 
 ## StepsToGreat Ecosystem
 
-The portable folder, Agent Skill, Windows desktop workbench, and DSH plugin share the exact same Markdown study files—switch anytime with zero lock-in:
+**Already have the Skill?** Start in a lightweight folder. To use a client without Agent Skills, [export a standalone project](#lightweight-vs-standalone-modes). The DSH plugin comes with its own copy of the Skill.
 
 <p align="center">
   <picture>
@@ -133,12 +133,16 @@ The portable folder, Agent Skill, Windows desktop workbench, and DSH plugin shar
   </picture>
 </p>
 
-| How You Want to Study | Repository |
-| :--- | :--- |
-| Call the tutor from any Agent Skills client | **Steps2Great-skill** (this repo) |
-| Open a self-contained Markdown folder anywhere | [StepsToGreat](https://github.com/wildcat430524/StepsToGreat/blob/main/README.en.md) |
-| Read, typeset math & answer per question on Windows | [STG Desk](https://github.com/wildcat430524/STG-Desk/blob/main/README.en.md) |
-| Use the native 3-pane learning workspace inside DSH | [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) |
+| Entry point | Choose it if you want to… | First step |
+| :--- | :--- | :--- |
+| [StepsToGreat](https://github.com/wildcat430524/StepsToGreat/blob/main/README.en.md) | Study with an AI client that can read and write local files | [Download the ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip), unzip it and open the folder in your client. |
+| **[Steps2Great-skill](#one-command-install)** | Use a tutor in a client that supports Agent Skills | Run `npx skills add wildcat430524/Steps2Great-skill` in your study folder. |
+| [STG Desk](https://github.com/wildcat430524/STG-Desk/blob/main/README.en.md) | Read, write answers and review offline on Windows | [Download the portable app](https://github.com/wildcat430524/STG-Desk/releases/latest) and open a folder or try the demo. |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) | Ask questions beside the lesson inside DeepSeek Harness | [Download the plugin](https://github.com/wildcat430524/dsh-stg/releases/latest), install it in DSH and open **Learn**. |
+
+**Save before switching tools.** Open the same study folder to pick up your lessons, answers and feedback saved in Markdown. Unsaved drafts and DSH conversations stay outside the folder.
+
+Keep the hidden `.steps2great.json` file in a lightweight folder. In a client with the Skill installed, open the folder containing `我的学习/` and ask “Use steps2great-skill to check where I left off. Please leave my files unchanged.” Original standalone projects keep their own tutor instructions. Skill updates preserve the welcome page and client setup in plugin-created spaces.
 
 ---
 
