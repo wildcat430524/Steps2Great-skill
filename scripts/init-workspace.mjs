@@ -197,8 +197,8 @@ if (missing.length) {
 }
 
 if (!DRY && !missing.length && created.includes('我的学习/00-学习档案.md')) {
-  console.log(`\n下一步：让导师按 ${'references/协议/01_摸底剧本.md'} 走「需求收集 → 摸底 → 路线 → 第一课」。`);
-  console.log('（告诉它：工作区已初始化，我的学习/00-学习档案.md 还是空模板。）');
+  console.log('\n下一步：直接告诉导师你想学什么（目标清晰直接开讲；目标模糊或需要系统摸底时再按 references/协议/05_对话导入.md 与 01_摸底剧本.md 推进）。');
+  console.log('（我的学习/00-学习档案.md 已初始化为空模板，后续学习和原答都会留在这个工作区里。）');
 } else if (!DRY && !missing.length) {
   console.log('\n已保留 我的学习/00-学习档案.md，告诉导师「继续」即可接着学。');
 }
