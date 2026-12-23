@@ -737,7 +737,7 @@ Steps2Great-skill/
 ├── SKILL.md                    ← the contract and main loop (hand-written entry; not mirrored; maintained separately when rules change)
 ├── references/                 ← read on demand (74 files, including 18 English mirrors)
 │   ├── 协议/                   ← the single source of truth for teaching rules (incl. state machine, introduction, small-goal progress)
-│   ├── 学科包/                 ← programming / language / humanities / sciences / exams — each defines its own dimension ③
+│   ├── 学科包/                 ← criteria and examples for academic and practical tasks
 │   ├── 模板/                   ← blank templates for the profile, roadmap, lesson guide, student answers
 │   ├── docs/simulations/       ← 8 subject simulation reports (these rules are measured, not guessed)
 │   ├── docs/weak-model/        ← weak-model conformance report
@@ -906,14 +906,13 @@ It catches things like "marked mastered with no re-assessment evidence" and "adv
 consistency and evidence only.
 
 **What if there's no matching subject pack?**
-Five are built in (programming / language / humanities / sciences / exams). If none fits, the AI generates one on the spot from
-[`references/学科包/_自定义学科包模板.md`](../references/学科包/_自定义学科包模板.md) — the crux is two questions:
-**in this subject, what counts as a structural error (must lose marks) and what is a slip (doesn't)?**
-Answer those two and any skill can be assessed — guitar, fitness, drawing, writing, software operation.
+Choose by task from [ten subject packs](../references/en/学科包/README.en.md). If no pack fits, use the
+[custom template](../references/学科包/_自定义学科包模板.md) to agree on three observable criteria in the course route.
+Specify the evidence needed for each claim.
+For instance, a transcript shows phrasing. Pronunciation requires audio.
 
 **How do I contribute a subject pack?**
 Copy [`_自定义学科包模板.md`](../references/学科包/_自定义学科包模板.md), fill it in, open a PR.
-**Most needed: music instruments, fitness, drawing, writing, software operation.**
 
 **How do I change my own study rules?**
 Write them into the workspace `我的学习/我的规则.md` — it is the **overlay, highest priority**, stored separately from the

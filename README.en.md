@@ -74,7 +74,8 @@ I want to read list slices. I have 15 minutes today.
 > **Tutor**　You found the starting point. `-2` points to bread. The blank after the colon tells the slice to go all the way to the end. What comes after bread?
 
 - **Focused Hints, Never Spoilers**: 1–3 questions per round, reviewed together. Typos are explained cleanly; conceptual gaps receive one targeted hint.
-- **Three Independent Gates**: Concept, Logic, and Subject-specific Expression (Code / Language / Humanities / STEM / Exam) must all pass before advancing. [Skill entry](./SKILL.md) · [Five-minute walkthrough](./references/示例/演示学科/README.md)
+- **Practice a task.** Try “My English presentation is ready. Help me handle follow-up questions.” The tutor can play an audience member and wait for your reply. Text shows wording and responsiveness. Pronunciation needs audio.
+- **Advance on evidence.** [Ten subject packs](./references/en/学科包/README.en.md) cover academic subjects, creative work, practical skills, performance, communication and inquiry. In mixed tasks the primary goal sets the criteria. Each applicable dimension must pass. [Skill entry](./SKILL.md) · [Five-minute walkthrough](./references/示例/演示学科/README.md)
 
 ---
 
